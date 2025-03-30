@@ -1,0 +1,7 @@
+# Stop any running servers first
+rm -f backend/wellbeing.db
+cd backend && python -c "from app import create_app, db; app = create_app(); with app.app_context(): db.create_all()" 
+
+# In separate terminals
+cd backend && python run.py
+cd ../frontend && npm run dev 

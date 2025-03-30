@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/use-toast";
 import { Eye, EyeOff, Heart } from "lucide-react";
+import { authApi } from "@/lib/api";
 
 const PharmaRepSignup = () => {
   const [formData, setFormData] = useState({
@@ -53,8 +53,21 @@ const PharmaRepSignup = () => {
     setIsLoading(true);
 
     try {
-      // Simulate API call - in a real app you would register with a backend
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Use the real auth API instead of simulation
+      await authApi.register(
+        formData.email, 
+        formData.password, 
+        true, // is_pharma_rep = true
+        {
+          companyName: formData.companyName,
+          companyType: formData.companyType,
+          registrationNumber: formData.registrationNumber,
+          companyAddress: formData.companyAddress,
+          contactNumber: formData.contactNumber,
+          websiteUrl: formData.websiteUrl,
+          companyDescription: formData.companyDescription
+        }
+      );
       
       toast({
         title: "Registration successful",
@@ -63,9 +76,11 @@ const PharmaRepSignup = () => {
       
       navigate("/pharma-rep-login");
     } catch (error) {
+      console.error("Registration error:", error);
+      
       toast({
         title: "Registration failed",
-        description: "There was an error creating your account. Please try again.",
+        description: error.response?.data?.error || "There was an error creating your account. Please try again.",
         variant: "destructive",
       });
     } finally {

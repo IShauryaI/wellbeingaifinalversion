@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { Eye, EyeOff } from "lucide-react";
+import { authApi } from "@/lib/api";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -35,8 +35,8 @@ const Signup = () => {
     setIsLoading(true);
 
     try {
-      // Simulate signup - in a real app you would register with a backend
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Use the real auth API instead of simulation
+      await authApi.register(formData.email, formData.password, false);
       
       toast({
         title: "Account created",
@@ -44,10 +44,12 @@ const Signup = () => {
       });
       
       navigate("/");
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Signup error:", error);
+      
       toast({
         title: "Signup failed",
-        description: "There was an error creating your account. Please try again.",
+        description: error.response?.data?.error || "There was an error creating your account. Please try again.",
         variant: "destructive",
       });
     } finally {

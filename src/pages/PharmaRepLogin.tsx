@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -6,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { Eye, EyeOff, Heart } from "lucide-react";
+import { authApi } from "@/lib/api";
+import { toast as sonnerToast } from "sonner";
 
 const PharmaRepLogin = () => {
   const [email, setEmail] = useState("");
@@ -20,8 +21,8 @@ const PharmaRepLogin = () => {
     setIsLoading(true);
 
     try {
-      // Simulate login - in a real app you would authenticate with a backend
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Use the real auth API instead of simulation
+      await authApi.login(email, password);
       
       toast({
         title: "Login successful",
@@ -29,12 +30,29 @@ const PharmaRepLogin = () => {
       });
       
       navigate("/pharma-rep-dashboard");
-    } catch (error) {
-      toast({
-        title: "Login failed",
-        description: "Please check your credentials and try again.",
-        variant: "destructive",
-      });
+    } catch (error: any) {
+      console.error("Login error:", error);
+      
+      // Check for specific error codes
+      if (error.response?.data?.code === 'USER_NOT_FOUND') {
+        toast({
+          title: "Account not found",
+          description: "Please signup first to create your pharmaceutical representative account.",
+          variant: "destructive",
+        });
+      } else if (error.response?.data?.code === 'INVALID_PASSWORD') {
+        toast({
+          title: "Incorrect password",
+          description: "Please check your password and try again.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Login failed",
+          description: "An error occurred during login. Please try again.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsLoading(false);
     }
