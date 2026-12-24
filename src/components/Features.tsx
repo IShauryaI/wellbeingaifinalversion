@@ -6,7 +6,7 @@ export function Features() {
     {
       icon: <HelpCircle className="w-8 h-8" />,
       title: "AI-Powered Recommendations",
-      description: "Our website uses AI to analyze your symptoms and provides accurate treatment suggestions based on the latest medical research and data. Get personalized recommendations tailored specifically to your needs.",
+      description: "Describe how you feel in your own words. A trained model finds the closest conditions and shows which medicines other patients rated well. It does not replace a doctor.",
     },
     {
       icon: <Clipboard className="w-8 h-8" />,
@@ -16,7 +16,7 @@ export function Features() {
     {
       icon: <UserCheck className="w-8 h-8" />,
       title: "Personalized Care",
-      description: "Get customized healthcare solutions tailored to your unique needs and preferences. Our system continuously learns from your feedback to improve future recommendations, creating a truly personalized health experience.",
+      description: "Get customized healthcare solutions tailored to your unique needs and preferences. Your allergies are taken into account, and signs of an emergency always point you to urgent help.",
     }
   ];
 
