@@ -266,7 +266,7 @@ const PharmaRepDashboard = () => {
                   <CardContent className="p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <p className="text-sm text-gray-500">{review.date}</p>
+                        <p className="text-sm text-gray-500">{new Date(review.created_at).toLocaleDateString()}</p>
                       </div>
                       <div>
                         {review.age && <p className="text-sm text-gray-500">Age: {review.age}</p>}
@@ -297,10 +297,10 @@ const PharmaRepDashboard = () => {
                       {renderReadOnlyStars(review.rating)}
                     </div>
                     
-                    {review.sideEffectsText && (
+                    {review.side_effects_text && (
                       <div className="mb-4">
                         <p className="text-sm font-medium">Reported Side Effects:</p>
-                        <p className="text-gray-700">{review.sideEffectsText}</p>
+                        <p className="text-gray-700">{review.side_effects_text}</p>
                       </div>
                     )}
                     

@@ -41,8 +41,8 @@ const Login = () => {
         });
       } else if (error.response?.data?.code === 'INVALID_PASSWORD') {
         toast({
-          title: "Incorrect password",
-          description: "Please check your password and try again.",
+          title: "Wrong email or password",
+          description: "Please check both and try again.",
           variant: "destructive",
         });
       } else {

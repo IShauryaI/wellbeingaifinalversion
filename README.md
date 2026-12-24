@@ -1,166 +1,95 @@
-# Wellbeing AI Platform — Personalized Health & Wellness Assistant
+# Wellbeing Platform
 
-[![Build Status](https://img.shields.io/github/workflow/status/IShauryaI/wellbeingaifinalversion/CI)](https://github.com/IShauryaI/wellbeingaifinalversion/actions)
-[![License](https://img.shields.io/github/license/IShauryaI/wellbeingaifinalversion)](LICENSE)
-[![Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://wellbeingai-demo.vercel.app)
+A health website that shows what helped other patients. You describe how you feel in your own words, and a trained model finds the closest conditions and the medicines patients rated well for them.
 
-## Overview
+> This is a student project, not medical advice. Ask a doctor or pharmacist before you take, change or stop any medicine.
 
-An AI-powered wellness platform that provides personalized health recommendations, mental wellbeing insights, and lifestyle guidance. The application leverages machine learning algorithms to analyze user data and deliver tailored wellness strategies for improved physical and mental health outcomes.
+## Results
 
-## Features
+Measured on patient reviews the model never saw during training.
 
-- **Personalized Recommendations** - AI-driven health and wellness suggestions based on user profile
-- **Mental Health Support** - Mood tracking, stress management, and mindfulness resources
-- **Lifestyle Analytics** - Sleep patterns, activity tracking, and wellness metrics
-- **Interactive Dashboard** - Real-time insights with intuitive data visualizations
-- **Progress Tracking** - Goal setting and achievement monitoring
-- **Responsive Design** - Seamless experience across all devices
+| What was measured | Result |
+| --- | --- |
+| Correct condition in the top 3, out of 60 conditions | **88.0%** |
+| Correct condition as the first answer | 73.0% |
+| Always guessing the most common condition | 18.8% |
+| Typical time to answer one request on a laptop | 1 ms |
 
-## Tech Stack
+Medicine names are removed from the text before training and testing. Without this step the model could read the answer from a medicine name instead of learning from the description. Copies of the same review are also removed, because the same text often appears under a brand name and a generic name.
 
-**Frontend**: TypeScript, React 18, Vite  
-**UI Framework**: Tailwind CSS, shadcn/ui  
-**State Management**: React Hook Form, Context API  
-**Data Visualization**: Recharts, Custom Charts  
-**AI/ML**: TensorFlow.js, Custom Recommendation Engine  
-**Build Tool**: Vite with SWC  
-**Deployment**: Vercel
+The test uses reviews, which are longer than what most people type. In a small check with 24 short descriptions written for this project, an earlier version of the model covered 23 of the conditions and found 21 of them.
 
-## Architecture
+## How it works
 
 ```mermaid
-graph TB
-    A[React Frontend] --> B[AI Recommendation Engine]
-    A --> C[User Analytics]
-    A --> D[Health Data Processing]
-    B --> E[Machine Learning Models]
-    B --> F[Personalization Layer]
-    C --> G[Progress Tracking]
-    C --> H[Wellness Metrics]
-    D --> I[Data Validation]
-    D --> J[Privacy Protection]
-    E --> K[TensorFlow.js]
-    F --> L[User Preferences]
+graph LR
+    A[React website] -->|sign up, log in, reviews| B[Accounts service, Django]
+    B --> C[(PostgreSQL)]
+    A -->|description and token| D[Recommender, FastAPI]
+    D --> E[Trained text model]
 ```
 
-## Getting Started
+- **Accounts service (Django):** handles accounts, company profiles and medicine reviews. It gives each person a signed token (JWT) that lasts one hour.
+- **Recommender (FastAPI):** checks the token, reads the description and returns three conditions with medicines. It never saves what people type.
+- **Two roles:** patients can write reviews and ask for suggestions. Company accounts can read reviews but never see who wrote them.
 
-### Prerequisites
-- Node.js 18+
-- npm, yarn, or pnpm
-- Modern web browser with JavaScript enabled
+### Safety rules
 
-### Installation & Setup
+- Words such as "chest pain" or "overdose" show an emergency message and no medicines.
+- Medicines with a high risk of addiction are never listed.
+- Seven needs, such as strong pain and opioid dependence, tell the person to see a doctor instead.
+- Medicines the person is allergic to are left out when the name matches.
+- No doses are shown.
+
+## Run it
+
+You need Docker and Node.js 20 or newer.
+
 ```bash
-# Clone the repository
-git clone https://github.com/IShauryaI/wellbeingaifinalversion.git
+cp .env.example .env      # then fill in the three values
+docker compose up --build
+```
 
-# Navigate to project directory
-cd wellbeingaifinalversion
+In a second terminal:
 
-# Install dependencies
+```bash
 npm install
-
-# Start development server
-npm run dev
+npm run dev               # opens on http://localhost:8080
 ```
 
-### Available Scripts
+## Test it
+
 ```bash
-npm run dev        # Start development server
-npm run build      # Build for production
-npm run lint       # Run ESLint
-npm run preview    # Preview production build
-npm run test       # Run unit tests
+pip install -r services/accounts/requirements.txt -r services/recommender/requirements-dev.txt
+export DJANGO_SECRET_KEY=test JWT_SECRET=a-long-test-value-of-at-least-32-letters
+
+cd services/recommender && python -m pytest
+cd ../accounts && python manage.py test
 ```
 
-## Development
+GitHub also starts the full system with Docker and PostgreSQL on every pull request.
 
-### Local Development
-The application runs on `http://localhost:5173` with hot module replacement for rapid development.
+## Train the model again
 
-### Testing
+The data is the UCI Drug Review dataset, collected from Drugs.com. It is not included here. Only the trained weights and totals for each medicine are stored.
+
 ```bash
-# Run unit tests
-npm test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Generate coverage report
-npm run test:coverage
+cd services/recommender
+python train.py train.jsonl test.jsonl
 ```
 
-## Deployment
+## Limits
 
-**Production**: Automated deployment via Vercel/Netlify on push to `main`  
-**Staging**: Feature branch deployments for testing  
-**Local Preview**: Use `npm run preview` after building
+- Reviews come from people who chose to write one, so ratings do not prove that a medicine works.
+- The model knows 60 conditions. It cannot say that a problem is outside that list.
+- The skincare and vitamin pages use fixed rules, not a trained model.
+- The reviews shown on the review page are examples.
 
-## Configuration
+## Folders
 
-### Environment Variables
-Create a `.env.local` file:
-```bash
-VITE_APP_NAME="Wellbeing AI Platform"
-VITE_API_BASE_URL="https://api.wellbeingai.com"
-VITE_ANALYTICS_ID="your-analytics-id"
-VITE_AI_MODEL_VERSION="v2.1"
-```
-
-### AI Model Configuration
-- **Recommendation Engine**: Located in `src/ai/recommendation.ts`
-- **Health Scoring**: Custom algorithms in `src/utils/healthScore.ts`
-- **Privacy Settings**: Data handling configuration in `src/config/privacy.ts`
-
-## Features Deep Dive
-
-### AI Recommendations
-- Personalized wellness suggestions based on user behavior patterns
-- Machine learning-powered content curation
-- Adaptive algorithms that improve with user feedback
-
-### Health Analytics
-- Comprehensive health metrics tracking
-- Trend analysis and predictive insights
-- Integration with wearable devices (future enhancement)
-
-### Privacy & Security
-- End-to-end encryption for sensitive health data
-- GDPR and HIPAA compliance considerations
-- Local data processing to minimize server exposure
-
-## Performance Metrics
-
-- **Page Load Speed**: < 2s initial load
-- **AI Response Time**: < 500ms for recommendations
-- **Accessibility Score**: WCAG 2.1 AA compliant
-- **Mobile Performance**: 90+ Lighthouse score
-
-## Roadmap
-
-- [ ] Integration with fitness wearables (Apple Health, Google Fit)
-- [ ] Advanced AI models for mental health assessment
-- [ ] Social features for community wellness support
-- [ ] Telehealth integration for professional consultations
-- [ ] Multi-language support for global accessibility
-
-## Contributing
-
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on:
-- Code style and standards
-- Feature development process
-- Testing requirements
-- Documentation updates
-
-## License
-
-This project is licensed under the MIT License - see [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- Health data insights from WHO and CDC guidelines
-- AI model architecture inspired by healthcare research
-- UI/UX design principles from accessibility standards
-- Open-source wellness community contributions
+| Folder | What is inside |
+| --- | --- |
+| `src` | React website |
+| `services/recommender` | Text model, training script and FastAPI service |
+| `services/accounts` | Django accounts and reviews |
+| `legacy-flask-backend` | The first backend, kept for reference and no longer used |
