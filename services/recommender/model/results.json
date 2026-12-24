@@ -1,0 +1,10 @@
+{
+  "reviews_in_file": 174350,
+  "unique_reviews": 102649,
+  "training_reviews": 81949,
+  "test_reviews": 20700,
+  "conditions": 60,
+  "right_condition_first_percent": 73.0,
+  "right_condition_in_top_3_percent": 88.0,
+  "always_guessing_the_most_common_percent": 18.8
+}

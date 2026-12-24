@@ -1,0 +1,43 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  services:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DJANGO_SECRET_KEY: only-for-tests
+      JWT_SECRET: only-for-tests-and-long-enough-for-hs256
+      POSTGRES_PASSWORD: only-for-tests
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install -r services/accounts/requirements.txt -r services/recommender/requirements-dev.txt
+      - run: python -m pytest
+        working-directory: services/recommender
+      - run: python manage.py test
+        working-directory: services/accounts
+      - name: Start everything with Docker and ask for a suggestion
+        run: |
+          docker compose up --build --detach
+          for i in $(seq 40); do curl -sf localhost:5001/health && curl -sf localhost:5002/health && break; sleep 2; done
+          TOKEN=$(curl -sf localhost:5001/auth/register -H 'Content-Type: application/json' -d '{"email":"a@example.com","password":"a-long-passphrase"}' | jq -r .access_token)
+          curl -sf localhost:5002/suggest -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"symptoms":"heartburn after every meal and acid in my throat"}' | tee answer.json
+          grep -q GERD answer.json
+      - if: failure()
+        run: docker compose logs
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npm run build

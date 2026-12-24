@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5001';
+const API_URL = import.meta.env.VITE_ACCOUNTS_URL ?? 'http://localhost:5001';
+const RECOMMENDER_URL = import.meta.env.VITE_RECOMMENDER_URL ?? 'http://localhost:5002';
 
 // Create axios instance with default config
 const api = axios.create({
@@ -126,13 +127,11 @@ export const medicineApi = {
   // Add a new review
   addReview: async (review: Review) => {
     try {
-      console.log('Submitting review:', review);
       const response = await api.post('/medicine/review', review, {
         headers: {
           'Content-Type': 'application/json'
         }
       });
-      console.log('Review submission response:', response.data);
       return response.data;
     } catch (error: any) {
       console.error('Review submission error:', {
@@ -144,4 +143,24 @@ export const medicineApi = {
       throw error;
     }
   },
-}; 
+};
+
+export interface SuggestedMedicine {
+  name: string;
+  reviews: number;
+  average_rating: number;
+  satisfied_percent: number;
+}
+
+export interface Suggestions {
+  urgent: boolean;
+  conditions: { condition: string; medicines: SuggestedMedicine[] }[];
+  notice: string;
+}
+
+export const recommenderApi = {
+  suggest: async (symptoms: string, allergies: string): Promise<Suggestions> => {
+    const response = await api.post('/suggest', { symptoms, allergies }, { baseURL: RECOMMENDER_URL });
+    return response.data;
+  },
+};
