@@ -1,5 +1,10 @@
 # Wellbeing Platform
 
+[![Tests](https://github.com/IShauryaI/wellbeingaifinalversion/actions/workflows/test.yml/badge.svg)](https://github.com/IShauryaI/wellbeingaifinalversion/actions/workflows/test.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django 5](https://img.shields.io/badge/Django-5-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+
 A health website that shows what helped other patients. You describe how you feel in your own words, and a trained model finds the closest conditions and the medicines patients rated well for them.
 
 > This is a student project, not medical advice. Ask a doctor or pharmacist before you take, change or stop any medicine.
