@@ -9,6 +9,12 @@ A health website that shows what helped other patients. You describe how you fee
 
 > This is a student project, not medical advice. Ask a doctor or pharmacist before you take, change or stop any medicine.
 
+## Screenshots
+
+| | |
+| --- | --- |
+| ![The welcome page](docs/screenshots/welcome.png)<br>The welcome page | ![Results for "I have trouble falling asleep and I wake up at 3am every night"](docs/screenshots/results.png)<br>Results for "I have trouble falling asleep and I wake up at 3am every night" |
+
 ## Results
 
 Measured on patient reviews the model never saw during training.
